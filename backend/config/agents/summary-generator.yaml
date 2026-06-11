@@ -1,0 +1,19 @@
+id: "summary-generator"
+prompt_template: "data/prompt/summary_generator.md"
+llm:
+  provider: "dashscope"
+  model: "qwen3.7-plus"
+  temperature: 0.3
+  fallback:
+    provider: "dashscope"
+    model: "qwen3.6-flash-2026-04-16"
+    temperature: 0.3
+tools: []
+skills: []
+context:
+  max_history_tokens: 100000
+  compact_threshold: 80000
+policy:
+  max_steps: 5
+  parallel_tools: 1
+  tool_timeout: 30.0
