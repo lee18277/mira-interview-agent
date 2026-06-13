@@ -6,7 +6,7 @@ const props = defineProps({
   interview: { type: Object, required: true }
 })
 
-const emit = defineEmits(['view-summary', 'continue'])
+const emit = defineEmits(['view-summary', 'continue', 'delete'])
 
 const formattedDate = computed(() => {
   const date = new Date(props.interview.date)
@@ -29,6 +29,11 @@ function handleClick() {
   } else {
     emit('continue', props.interview.id)
   }
+}
+
+function handleDelete(event) {
+  event.stopPropagation()
+  emit('delete', props.interview.id)
 }
 </script>
 
@@ -53,12 +58,22 @@ function handleClick() {
           <h3 class="text-sm font-semibold text-ink">
             {{ INTERVIEW_TYPES[interview.type] }}
           </h3>
-          <span
-            class="px-2 py-1 rounded-full text-xs font-medium"
-            :class="STATUS_COLORS[interview.status]"
-          >
-            {{ INTERVIEW_STATUS[interview.status] }}
-          </span>
+          <div class="flex items-center gap-2">
+            <span
+              class="px-2 py-1 rounded-full text-xs font-medium"
+              :class="STATUS_COLORS[interview.status]"
+            >
+              {{ INTERVIEW_STATUS[interview.status] }}
+            </span>
+            <button
+              class="w-7 h-7 rounded-full flex items-center justify-center text-ink-muted hover:bg-red-500/10 hover:text-red-500 transition-theme"
+              @click="handleDelete"
+            >
+              <svg width="13" height="13" viewBox="0 0 14 14" fill="none">
+                <path d="M3 4h8l-.7 8H3.7L3 4zM5 4V3a1 1 0 011-1h2a1 1 0 011 1v1M2 4h10" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
         </div>
 
         <div class="mt-3 space-y-1.5">

@@ -12,17 +12,39 @@ async function mockRequest(path, options = {}) {
 }
 
 // Real API call to FastAPI backend
+export async function parseApiResponse(res) {
+  if (res.status === 204 || res.status === 205) {
+    return null
+  }
+
+  const contentType = res.headers.get('content-type') || ''
+  if (contentType.includes('application/json')) {
+    return res.json()
+  }
+
+  const text = await res.text()
+  if (!text.trim()) {
+    return null
+  }
+
+  try {
+    return JSON.parse(text)
+  } catch {
+    return text
+  }
+}
+
 async function realRequest(path, options = {}) {
   const res = await fetch(`/api${path}`, {
     headers: { 'Content-Type': 'application/json' },
     ...options,
   })
   if (!res.ok) {
-    const body = await res.json().catch(() => null)
+    const body = await parseApiResponse(res).catch(() => null)
     const detail = body?.detail || `API error: ${res.status}`
     throw new Error(detail)
   }
-  return res.json()
+  return parseApiResponse(res)
 }
 
 export const api = {
@@ -132,6 +154,18 @@ export const api = {
 
   getSession(sessionId) {
     return realRequest(`/sessions/${sessionId}`)
+  },
+
+  pauseSession(sessionId) {
+    return realRequest(`/sessions/${sessionId}/pause`, {
+      method: 'POST',
+    })
+  },
+
+  deleteSession(sessionId) {
+    return realRequest(`/sessions/${sessionId}`, {
+      method: 'DELETE',
+    })
   },
 
   getSessionEvents(sessionId) {

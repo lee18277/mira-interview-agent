@@ -117,6 +117,17 @@ class TestSessionStore:
         assert events1[0].payload["session_id"] == "session1"
         assert events2[0].payload["session_id"] == "session2"
 
+    def test_delete_session_removes_jsonl_file(self, store: SessionStore, temp_dir: Path) -> None:
+        """Test: deleting a session removes the persisted JSONL file."""
+        store.create("user1", "session1", "profile1")
+        session_path = temp_dir / "user1" / "session1.jsonl"
+
+        assert session_path.exists()
+
+        store.delete_session("user1", "session1")
+
+        assert not session_path.exists()
+
     def test_persistence_filter_all_event_types(self, store: SessionStore) -> None:
         """Test: persistence filter correctly handles all event types."""
         store.create("user1", "session1", "profile1")

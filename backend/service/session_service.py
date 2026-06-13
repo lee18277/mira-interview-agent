@@ -4,7 +4,7 @@ import json
 import uuid
 from datetime import datetime
 
-from sqlalchemy import select, update
+from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.schemas import (
@@ -287,6 +287,23 @@ class SessionService:
             .values(status="paused", updated_at=datetime.utcnow())
         )
         await self.db.commit()
+
+    async def delete_session(self, session_id: str) -> None:
+        """Delete a session and its persisted event log."""
+        result = await self.db.execute(
+            select(Session).where(Session.id == session_id)
+        )
+        session = result.scalar_one_or_none()
+
+        if session is None:
+            raise ValueError(f"Session not found: {session_id}")
+
+        await self.db.execute(
+            delete(Session).where(Session.id == session_id)
+        )
+        await self.db.commit()
+
+        self.store.delete_session(session.user_id, session_id)
 
     def _to_metadata(self, session: Session) -> SessionMetadata:
         """Convert SQLAlchemy model to Pydantic schema."""

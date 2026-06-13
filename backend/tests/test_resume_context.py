@@ -213,6 +213,32 @@ class TestSessionResumeId:
         assert event.payload["stage"] == "opening"
         assert event.payload["turn_index"] == 0
 
+    async def test_pause_session_updates_status_and_timestamp(
+        self, db: AsyncSession
+    ) -> None:
+        """pause_session marks an active session paused and refreshes updated_at."""
+        from service.session_service import SessionService
+        from storage.session.store import SessionStore
+
+        session = Session(
+            id="sess-pause-1",
+            user_id="user-1",
+            profile_id="interviewer",
+            status="active",
+            mode="text",
+        )
+        db.add(session)
+        await db.commit()
+        original_updated_at = session.updated_at
+
+        service = SessionService(db_session=db, session_store=MagicMock(spec=SessionStore))
+        await service.pause_session("sess-pause-1")
+
+        result = await db.execute(select(Session).where(Session.id == "sess-pause-1"))
+        paused = result.scalar_one()
+        assert paused.status == "paused"
+        assert paused.updated_at >= original_updated_at
+
 
 # --- 6.7: Settings tests ---
 

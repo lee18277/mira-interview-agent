@@ -43,9 +43,18 @@ function stopTimer() {
   clearInterval(timer)
 }
 
-function handlePause() {
+async function persistPause() {
+  try {
+    await api.pauseSession(interviewId)
+  } catch (e) {
+    console.error('Failed to pause session:', e)
+  }
+}
+
+async function handlePause() {
   interviewStatus.value = 'paused'
   stopTimer()
+  await persistPause()
 }
 
 function handleResume() {
@@ -75,8 +84,9 @@ function handleEndInterview() {
   showExitDialog.value = true
 }
 
-function handleExitConfirm() {
+async function handleExitConfirm() {
   if (exitOption.value === 'save') {
+    await persistPause()
     showExitDialog.value = false
     router.push('/interview')
   } else if (exitOption.value === 'summary') {

@@ -88,9 +88,6 @@ async function loadSavedJds() {
   loadingJds.value = true
   try {
     savedJds.value = await api.getJds()
-    if (!results.value && savedJds.value.length > 0) {
-      selectSavedJd(savedJds.value[0])
-    }
   } catch (e) {
     console.error('Failed to load saved JDs:', e)
   } finally {
@@ -136,9 +133,7 @@ async function deleteSavedJd(jd) {
     await api.deleteJd(jd.id)
     savedJds.value = savedJds.value.filter((item) => item.id !== jd.id)
     if (selectedJdId.value === jd.id) {
-      const next = savedJds.value[0]
-      if (next) selectSavedJd(next)
-      else newAnalysis()
+      newAnalysis()
     }
   } catch (e) {
     error.value = e.message || '删除失败，请稍后重试'
@@ -170,19 +165,27 @@ onMounted(loadSavedJds)
             class="group rounded-lg border p-3 transition-colors"
             :class="selectedJdId === jd.id ? 'border-primary bg-primary/5' : 'border-border-light dark:border-border hover:border-primary/50'"
           >
-            <button class="block w-full text-left" @click="selectSavedJd(jd)">
+            <div class="block w-full text-left">
               <span class="block text-sm font-medium text-ink truncate">{{ jd.title || '未命名 JD' }}</span>
               <span class="block text-xs text-ink-muted mt-1">{{ formatDate(jd.updated_at || jd.created_at) }}</span>
-            </button>
+            </div>
             <div class="flex items-center justify-between mt-3">
               <span class="text-xs text-ink-muted">{{ jd.content?.length || 0 }} 字</span>
-              <button
-                class="text-xs text-red-500 opacity-80 hover:opacity-100 disabled:opacity-40"
-                :disabled="deletingId === jd.id"
-                @click.stop="deleteSavedJd(jd)"
-              >
-                {{ deletingId === jd.id ? '删除中' : '删除' }}
-              </button>
+              <div class="flex items-center gap-3">
+                <button
+                  class="text-xs text-primary hover:underline"
+                  @click="selectSavedJd(jd)"
+                >
+                  查看结果
+                </button>
+                <button
+                  class="text-xs text-red-500 opacity-80 hover:opacity-100 disabled:opacity-40"
+                  :disabled="deletingId === jd.id"
+                  @click.stop="deleteSavedJd(jd)"
+                >
+                  {{ deletingId === jd.id ? '删除中' : '删除' }}
+                </button>
+              </div>
             </div>
           </div>
         </div>

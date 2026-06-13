@@ -75,6 +75,21 @@ function handleContinueInterview(id) {
   router.push(`/interview/${id}`)
 }
 
+async function handleDeleteInterview(id) {
+  if (!window.confirm('删除这条面试记录？')) return
+
+  loading.value = true
+  try {
+    await api.deleteSession(id)
+    sessions.value = sessions.value.filter((session) => session.id !== id)
+  } catch (e) {
+    console.error('Failed to delete session:', e)
+    alert(e.message || '删除失败，请稍后重试')
+  } finally {
+    loading.value = false
+  }
+}
+
 function handleStartNew() {
   showConfigModal.value = true
 }
@@ -160,6 +175,7 @@ function handleCloseModal() {
         :interview="interview"
         @view-summary="handleViewSummary"
         @continue="handleContinueInterview"
+        @delete="handleDeleteInterview"
       />
     </div>
 

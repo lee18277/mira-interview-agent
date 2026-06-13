@@ -96,6 +96,34 @@ async def get_session(
     return session
 
 
+@router.post("/sessions/{session_id}/pause")
+async def pause_session(
+    session_id: str,
+    session_service: SessionService = Depends(get_session_service),
+):
+    """Pause a session and refresh its updated_at timestamp."""
+    session = await session_service.get_session(session_id)
+    if session is None:
+        raise HTTPException(status_code=404, detail="Session not found")
+
+    await session_service.pause_session(session_id)
+    return {"status": "ok", "session_id": session_id}
+
+
+@router.delete("/sessions/{session_id}")
+async def delete_session(
+    session_id: str,
+    session_service: SessionService = Depends(get_session_service),
+):
+    """Delete a session and its stored event history."""
+    session = await session_service.get_session(session_id)
+    if session is None:
+        raise HTTPException(status_code=404, detail="Session not found")
+
+    await session_service.delete_session(session_id)
+    return {"status": "ok", "session_id": session_id}
+
+
 @router.get("/sessions/{session_id}/events")
 async def get_session_events(
     session_id: str,

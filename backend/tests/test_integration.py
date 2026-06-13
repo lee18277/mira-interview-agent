@@ -94,6 +94,55 @@ async def test_get_session_events():
 
 
 @pytest.mark.asyncio
+async def test_pause_session_endpoint():
+    """Test: pause a session via REST API."""
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        create_response = await client.post(
+            "/api/sessions",
+            json={
+                "profile_id": "interviewer-technical",
+                "mode": "text",
+                "user_id": "test-user",
+            },
+        )
+
+        if create_response.status_code == 200:
+            session_id = create_response.json()["session_id"]
+            pause_response = await client.post(f"/api/sessions/{session_id}/pause")
+            assert pause_response.status_code == 200
+            assert pause_response.json()["status"] == "ok"
+
+            session_response = await client.get(f"/api/sessions/{session_id}")
+            assert session_response.status_code == 200
+            assert session_response.json()["status"] == "paused"
+
+
+@pytest.mark.asyncio
+async def test_delete_session_endpoint():
+    """Test: delete a session via REST API."""
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        create_response = await client.post(
+            "/api/sessions",
+            json={
+                "profile_id": "interviewer-technical",
+                "mode": "text",
+                "user_id": "test-user",
+            },
+        )
+
+        if create_response.status_code == 200:
+            session_id = create_response.json()["session_id"]
+            delete_response = await client.delete(f"/api/sessions/{session_id}")
+            assert delete_response.status_code == 200
+            assert delete_response.json()["status"] == "ok"
+
+            session_response = await client.get(f"/api/sessions/{session_id}")
+            assert session_response.status_code == 404
+
+
+@pytest.mark.asyncio
 async def test_websocket_connection():
     """Test: voice WebSocket accepts and returns structured startup feedback."""
     transport = ASGITransport(app=app)
